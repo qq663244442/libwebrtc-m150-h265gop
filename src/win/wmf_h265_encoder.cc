@@ -228,6 +228,26 @@ HRESULT WmfH265Encoder::ConfigureRateControl() {
                         << static_cast<int>(hr);
   }
 
+  // Long GOP: hardware MFTs (e.g. Intel QSV HEVC MFT) default to a short GOP
+  // (~1s), emitting a large IDR every second even on a static screen —
+  // measured ~8 Mbps idle output at 1920x1200. Keyframes remain available on
+  // demand via CODECAPI_AVEncVideoForceKeyFrame (PLI/FIR), so loss recovery
+  // and joiners are unaffected.
+  VARIANT gop;
+  VariantInit(&gop);
+  gop.vt = VT_UI4;
+  gop.ulVal = 100000;
+  hr = codec_api->SetValue(&CODECAPI_AVEncMPVGoPHeaderSize, &gop);
+  if (FAILED(hr)) {
+    RTC_LOG(LS_WARNING) << "GoPHeaderSize=100000 rejected (" << static_cast<int>(hr)
+                        << "), trying 600";
+    gop.ulVal = 600;
+    hr = codec_api->SetValue(&CODECAPI_AVEncMPVGoPHeaderSize, &gop);
+    if (FAILED(hr)) {
+      RTC_LOG(LS_WARNING) << "Failed to set GOP size: " << static_cast<int>(hr);
+    }
+  }
+
   return S_OK;
 }
 
