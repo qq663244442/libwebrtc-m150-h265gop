@@ -237,12 +237,12 @@ HRESULT WmfH265Encoder::ConfigureRateControl() {
   VariantInit(&gop);
   gop.vt = VT_UI4;
   gop.ulVal = 100000;
-  hr = codec_api->SetValue(&CODECAPI_AVEncMPVGoPHeaderSize, &gop);
+  hr = codec_api->SetValue(&CODECAPI_AVEncMPVGOPSize, &gop);
   if (FAILED(hr)) {
-    RTC_LOG(LS_WARNING) << "GoPHeaderSize=100000 rejected (" << static_cast<int>(hr)
+    RTC_LOG(LS_WARNING) << "GOPSize=100000 rejected (" << static_cast<int>(hr)
                         << "), trying 600";
     gop.ulVal = 600;
-    hr = codec_api->SetValue(&CODECAPI_AVEncMPVGoPHeaderSize, &gop);
+    hr = codec_api->SetValue(&CODECAPI_AVEncMPVGOPSize, &gop);
     if (FAILED(hr)) {
       RTC_LOG(LS_WARNING) << "Failed to set GOP size: " << static_cast<int>(hr);
     }
