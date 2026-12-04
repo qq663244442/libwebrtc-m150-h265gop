@@ -24,6 +24,11 @@ VideoCapturer::VideoCapturer() = default;
 VideoCapturer::~VideoCapturer() = default;
 
 void VideoCapturer::OnFrame(const VideoFrame& frame) {
+  if (bypass_adapter_) {
+    // Final-form frames (external push via OnCapturedFrame): deliver as-is.
+    DeliverFrame(frame);
+    return;
+  }
   int cropped_width = 0;
   int cropped_height = 0;
   int out_width = 0;
