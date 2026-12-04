@@ -52,6 +52,11 @@ class VideoCapturer : public webrtc::VideoSourceInterface<VideoFrame> {
   void AddProcessor(libwebrtc::RTCVideoProcessor* processor);
   void RemoveProcessor(libwebrtc::RTCVideoProcessor* processor);
 
+  // Frames pushed via OnCapturedFrame are already final: skip the resolution
+  // /framerate adapter entirely so encoder SinkWants cannot downscale a
+  // remote-desktop feed step by step.
+  void SetBypassAdapter(bool on) { bypass_adapter_ = on; }
+
  protected:
   webrtc::VideoSinkWants GetSinkWants();
 
@@ -63,6 +68,7 @@ class VideoCapturer : public webrtc::VideoSourceInterface<VideoFrame> {
 
   webrtc::VideoBroadcaster broadcaster_;
   webrtc::VideoAdapter video_adapter_;
+  bool bypass_adapter_ = false;
   webrtc::Mutex processors_lock_;
   std::vector<libwebrtc::RTCVideoProcessor*> processors_
       RTC_GUARDED_BY(processors_lock_);
