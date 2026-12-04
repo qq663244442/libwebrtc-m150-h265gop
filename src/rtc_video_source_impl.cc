@@ -22,6 +22,12 @@ RTCVideoSourceImpl::RTCVideoSourceImpl(
       capturer_(std::move(capturer)),
       processing_capturer_(capturer_.get()) {
   type_ = SourceType::kCustom;
+  // OnCapturedFrame pushes final-form frames (remote-desktop lock-screen
+  // feed): skip the resolution/framerate adapter so encoder SinkWants cannot
+  // downscale the stream step by step.
+  if (capturer_) {
+    capturer_->SetBypassAdapter(true);
+  }
   RTC_LOG(LS_INFO) << __FUNCTION__ << ": ctor (with capturer)";
 }
 
